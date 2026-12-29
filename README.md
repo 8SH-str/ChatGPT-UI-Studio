@@ -1,2 +1,24 @@
-# ChatGPT-UI-Studio
-非官方 Chrome 和 Edge 阅读扩展 · Customize ChatGPT conversation width, font size, colors and paragraph spacing. Local settings only.
+# ChatGPT UI Studio
+
+非官方 Chrome / Edge 桌面扩展。适合在宽屏上阅读长回答，也可以把段落调紧，减少滚动。
+
+## 安装
+
+1. 将 ZIP 解压至固定目录。在 Chrome 打开 chrome://extensions，Edge 打开 edge://extensions。
+2. 开启开发者模式，点击“加载已解压的扩展程序”，选中包含 manifest.json 的文件夹。
+3. 刷新已打开的 chatgpt.com 页面。点击浏览器扩展图标，选中 UI Studio。
+4. 试用「暖纸、1040 px、18 px、紧凑段落」。设置立即保存在当前浏览器中。
+5. 点击“恢复默认”清除样式。要卸载，在扩展管理页点击“移除”，刷新网页。
+
+## 兼容性和隐私
+
+仅在 https://chatgpt.com/ 下运行。回答底色作用于助手回答区。对话宽度会受屏幕宽度、侧栏、网站布局限制。网页结构变化可能导致部分样式失效。
+只保存宽度、字号、段落密度和底色。无远程脚本、聊天内容读取、网络请求或分析服务。无需构建和安装依赖。
+
+## 验证
+
+用 Node.js 20+ 在项目目录运行 `node --test studio.test.cjs`。测试使用模拟 DOM 和存储事件，覆盖资源、范围、保存、重载、重置和无效输入。实站回归时请检查长代码块、移动窗口大小、新建对话、深色模式和恢复默认。
+
+## 0.1.0
+
+首次提供四种底色模式、四档自定义宽度、五档自定义字号、紧凑段落与一键恢复。

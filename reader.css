@@ -1,0 +1,26 @@
+html[data-uistudio-width] main :is([class*="thread-content-max-width"],[class*="text-base"][class*="mx-auto"],[data-testid^="conversation-turn-"] [class*="mx-auto"][class*="max-w-"]) {
+  max-width:min(100%,var(--uistudio-width)) !important;
+  width:100% !important;
+  box-sizing:border-box;
+}
+html[data-uistudio-size] main [data-message-author-role] :is(.markdown,.whitespace-pre-wrap,.markdown p,.markdown li) {
+  font-size:var(--uistudio-size) !important;
+  line-height:1.65 !important;
+}
+html[data-uistudio-compact] main [data-message-author-role] .markdown :is(p,ul,ol,blockquote) {
+  margin-block:0.32em !important;
+}
+html[data-uistudio-tone="paper"] {--uistudio-bg:#fbf3df;--uistudio-fg:#392d22;--uistudio-link:#864117;}
+html[data-uistudio-tone="mint"] {--uistudio-bg:#e7f5ee;--uistudio-fg:#123d36;--uistudio-link:#076457;}
+html[data-uistudio-tone="night"] {--uistudio-bg:#172330;--uistudio-fg:#dae8f5;--uistudio-link:#80caff;}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown {
+  background:var(--uistudio-bg) !important;
+  color:var(--uistudio-fg) !important;
+  padding:1rem;
+  border-radius:14px;
+  overflow-wrap:anywhere;
+}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown :is(p,li,strong,h1,h2,h3,h4,blockquote):not(pre *) {
+  color:var(--uistudio-fg) !important;
+}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown a {color:var(--uistudio-link) !important;}
