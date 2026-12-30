@@ -21,7 +21,7 @@ function fixture(initial) {
     toggleAttribute:(k,v)=>v?attrs.set(k,true):attrs.delete(k),
     style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)}
   };
-  const elements = Object.fromEntries(['size','width','status','compact','reset'].map(k=>[k,{addEventListener:(e,f)=>listeners[e]=f}]));
+  const elements = Object.fromEntries(['size','width','status','paused','compact','reset'].map(k=>[k,{addEventListener:(e,f)=>listeners[e]=f}]));
   const tone = {};
   const document = {documentElement,getElementById:k=>elements[k],querySelectorAll:()=>Object.values(elements),
     querySelector:s=>{if(s.includes('[value='))tone.value=s.split('value=')[1].slice(0,-1); return tone;},
@@ -57,4 +57,28 @@ test('ignore stale initial read when newer settings arrive',async()=>{
   const page=fixture({size:14});
   page.listeners.storage({reader:{newValue:{size:20}}},'local');
   await tick();assert.equal(page.style.get('--uistudio-size'),'20px');
+});
+test('pause survives reload, resume restores preferences, reset clears pause', async () => {
+  const page = fixture({width:860, size:18, tone:'mint', compact:true});
+  await tick();
+  assert.equal(page.elements.paused.checked, false);
+  page.elements.paused.checked = true;
+  await page.listeners.change();
+  assert.equal(page.attrs.size + page.style.size, 0);
+  const next = fixture(page.stored());
+  await tick();
+  assert.equal(next.elements.paused.checked, true);
+  assert.equal(next.attrs.size + next.style.size, 0);
+  next.elements.paused.checked = false;
+  await next.listeners.change();
+  assert.equal(next.style.get('--uistudio-width'), '860px');
+  assert.equal(next.style.get('--uistudio-size'), '18px');
+  assert.equal(next.attrs.get('data-uistudio-tone'), 'mint');
+  assert.ok(next.attrs.has('data-uistudio-compact'));
+  next.elements.paused.checked = true;
+  await next.listeners.change();
+  next.listeners.click();
+  await tick();
+  assert.equal(next.stored().paused, false);
+  assert.equal(next.attrs.size + next.style.size, 0);
 });

@@ -5,15 +5,17 @@ function display(data) {
   document.querySelector('[name=tone][value=' + p.tone + ']').checked = true;
   for (const k of ['size','width']) get(k).value = String(p[k]);
   get('compact').checked = p.compact;
+  get('paused').checked = p.paused;
 }
 async function save() {
   const reader = studio.clean({
     size: Number(get('size').value), width: Number(get('width').value),
+    paused: get('paused').checked,
     compact: get('compact').checked, tone: document.querySelector('[name=tone]:checked').value
   });
   try {
     await chrome.storage.local.set({reader});
-    get('status').textContent = '已保存到本机';
+    get('status').textContent = reader.paused ? '已暂停，设置已保留' : '已保存到本机';
   } catch {
     get('status').textContent = '保存失败，请重试';
   }

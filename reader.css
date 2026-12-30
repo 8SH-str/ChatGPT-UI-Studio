@@ -1,13 +1,18 @@
-html[data-uistudio-width] main :is([class*="thread-content-max-width"],[class*="text-base"][class*="mx-auto"],[data-testid^="conversation-turn-"] [class*="mx-auto"][class*="max-w-"]) {
+/* Only resize wrappers that contain a message, never controls or nested cards. */
+html[data-uistudio-width] main :is(
+  [class*="thread-content-max-width"],
+  .text-base.mx-auto,
+  [data-testid^="conversation-turn-"] .mx-auto[class*="max-w-"]
+):has([data-message-author-role]):not(:has(form, [contenteditable="true"]), [data-message-author-role] *) {
   max-width:min(100%,var(--uistudio-width)) !important;
   width:100% !important;
   box-sizing:border-box;
 }
-html[data-uistudio-size] main [data-message-author-role] :is(.markdown,.whitespace-pre-wrap,.markdown p,.markdown li) {
+html[data-uistudio-size] main [data-message-author-role] :is(.markdown,.whitespace-pre-wrap,.markdown p,.markdown li):not(pre, code, pre *, code *) {
   font-size:var(--uistudio-size) !important;
   line-height:1.65 !important;
 }
-html[data-uistudio-compact] main [data-message-author-role] .markdown :is(p,ul,ol,blockquote) {
+html[data-uistudio-compact] main [data-message-author-role] .markdown :is(p,ul,ol,blockquote):not(pre *, code *) {
   margin-block:0.32em !important;
 }
 html[data-uistudio-tone="paper"] {--uistudio-bg:#fbf3df;--uistudio-fg:#392d22;--uistudio-link:#864117;}

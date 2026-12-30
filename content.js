@@ -3,7 +3,8 @@
   function render(data) {
     const root = document.documentElement;
     if (!root) return;
-    const prefs = studio.clean(data);
+    const saved = studio.clean(data);
+    const prefs = saved.paused ? studio.initial : saved;
     for (const key of ['width', 'size']) {
       const name = '--uistudio-' + key;
       if (prefs[key]) root.style.setProperty(name, prefs[key] + 'px');
