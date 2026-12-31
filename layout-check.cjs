@@ -79,3 +79,52 @@ test('reading styles stay inside message wrappers across reload and SPA updates'
   assert.equal(await css('.markdown','backgroundColor'),'rgba(0, 0, 0, 0)');
   assert.deepEqual(errors, []);
 });
+
+test('narrow answers contain wide content and keep themed text legible', async t => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:360,height:720}});
+  await page.setContent(`
+    <style>
+      .markdown{width:100%}
+      th,td,h5,code{color:#eee}
+      th,td,code{background-color:#222}
+      pre{width:max-content;background:#222}
+      pre a{color:orange}
+      table{min-width:720px}
+    </style>
+    <main><div data-message-author-role="assistant"><div class="markdown">
+      <h5>Heading</h5>
+      <p><a href="#"><strong>Link</strong></a> <code id="inline">flag</code></p>
+      <pre><code><a>Token</a>${'x'.repeat(200)}</code></pre>
+      <table><tr><th>Heading</th><td>Value</td></tr></table>
+    </div></div><pre id="other">Unrelated</pre></main>`);
+  await page.addStyleTag({path:'reader.css'});
+  const css = (selector,key) => page.locator(selector).evaluate((el,k)=>getComputedStyle(el)[k],key);
+  const tone = value => page.evaluate(v => {
+    if (v) document.documentElement.dataset.uistudioTone = v;
+    else document.documentElement.removeAttribute('data-uistudio-tone');
+  }, value);
+  for (const mode of ['paper','mint','night']) {
+    await tone(mode);
+    const fg = await css('.markdown','color');
+    const bg = await css(".markdown","backgroundColor");
+    for (const el of ["th","td","#inline"]) assert.equal(await css(el,"backgroundColor"),bg,el);
+    for (const el of ['th','td','h5','#inline']) assert.equal(await css(el,'color'),fg,el);
+    assert.equal(await css('strong','color'),await css('p a','color'));
+    assert.equal(await css('pre a','color'),'rgb(255, 165, 0)');
+    assert.equal(await css('pre code','color'),'rgb(238, 238, 238)');
+    assert.equal(await css('#other','overflowX'),'visible');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const el of ['.markdown','.markdown pre']) {
+      assert.ok(await page.locator(el).evaluate(node => {
+        node.scrollLeft = 50;
+        return node.scrollLeft > 0;
+      }));
+    }
+  }
+  await tone(null);
+  assert.equal(await css('td','color'),'rgb(238, 238, 238)');
+  assert.equal(await css('.markdown','overflowX'),'visible');
+  assert.equal(await css('.markdown pre','overflowX'),'visible');
+});

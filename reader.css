@@ -21,11 +21,31 @@ html[data-uistudio-tone="night"] {--uistudio-bg:#172330;--uistudio-fg:#dae8f5;--
 html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown {
   background:var(--uistudio-bg) !important;
   color:var(--uistudio-fg) !important;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
   padding:1rem;
   border-radius:14px;
   overflow-wrap:anywhere;
 }
-html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown :is(p,li,strong,h1,h2,h3,h4,blockquote):not(pre *) {
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown
+:is(p,li,strong,h1,h2,h3,h4,h5,h6,blockquote,th,td,code):not(pre *, a *, button *) {
   color:var(--uistudio-fg) !important;
 }
-html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown a {color:var(--uistudio-link) !important;}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown :is(th,td,code):not(pre *, button *) {
+  background-color:var(--uistudio-bg) !important;
+}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown
+:is(a, a strong, a code):not(pre *) {
+  color:var(--uistudio-link) !important;
+  text-decoration:underline;
+}
+/* Keep native table semantics. Already wrapped tables use the site's scroller. */
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown:has(> table) {
+  overflow-x:auto;
+}
+html[data-uistudio-tone] main [data-message-author-role="assistant"] .markdown pre {
+  box-sizing:border-box;
+  max-width:100%;
+  overflow-x:auto;
+}
