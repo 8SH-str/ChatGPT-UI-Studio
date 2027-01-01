@@ -46,6 +46,23 @@
 
 ## 桌面端配色（实验性）
 
+### Windows 桌面外观工具
+
+适用于使用 `~/.codex/config.toml` 中 `[desktop]` 设置的客户端。按 Windows OpenAI.Codex 26.1218.14179.0（开始菜单显示 ChatGPT）适配。独立旧版 ChatGPT 或使用其他配置的应用不一定兼容。
+
+使用带 Tk 的 Python 3.11+，在仓库根目录执行：
+
+```powershell
+python -m pip install tomlkit==0.13.3
+python desktop/studio.py
+```
+
+选择跟随系统、浅色或深色，选择浅色配色（薄荷或暖纸），深色使用夜蓝。可调界面字号（11–16）和代码字号（8–24）。点击「应用」替换深浅主题与字号，若未立即生效，完成当前任务后完全退出客户端再打开。工具不修改应用安装包，不控制对话宽度或段落间距。
+
+首次应用时只备份五项外观设置到配置同目录的 `ui-studio-original.json`。「恢复原外观」会覆盖这五项后来的调整，保留其他配置。设置了 `CODEX_HOME` 时使用该目录。测试命令为 `python -m unittest discover -s desktop`。
+
+### 手动导入配色
+
 支持 [codex-theme-v1](https://www.dexthemes.com/reference/codex-theme-format) 导入的客户端可单独使用 desktop 目录中的主题，无需浏览器扩展。先保存现有自定义主题，再复制对应 txt 的整行内容，在「设置 → 外观」中选择对应主题的导入入口并粘贴。浅色用 mint.txt（薄荷）或 paper.txt（暖纸），深色用 night.txt（夜蓝）。切换到相应颜色模式查看效果。
 
 仅提供界面配色，不含网页对话宽度、字号或紧凑布局。此格式来自社区，未在真实客户端验证。若没有导入入口，可在客户端内手动调整可用的外观选项。
