@@ -3,7 +3,18 @@ const controls = [...document.querySelectorAll('input,select,button')];
 function display(data) {
   const p = studio.clean(data);
   document.querySelector('[name=tone][value=' + p.tone + ']').checked = true;
-  for (const k of ['size','width']) get(k).value = String(p[k]);
+  for (const k of ['size','width']) {
+    const select = get(k);
+    select.querySelector('option[data-custom]')?.remove();
+    select.value = String(p[k]);
+    // Valid saved values can fall between the popup presets.
+    if (select.value === '' && p[k]) {
+      const option = new Option(p[k] + ' px', String(p[k]), false, true);
+      option.dataset.custom = '';
+      select.add(option);
+    }
+  }
+  get('status').textContent = p.paused ? '已暂停，设置已保留' : '';
   get('compact').checked = p.compact;
   get('paused').checked = p.paused;
 }

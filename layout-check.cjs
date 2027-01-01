@@ -128,3 +128,34 @@ test('narrow answers contain wide content and keep themed text legible', async t
   assert.equal(await css('.markdown','overflowX'),'visible');
   assert.equal(await css('.markdown pre','overflowX'),'visible');
 });
+
+test('popup preserves custom values and shows selection across display modes', async t => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:320,height:600}});
+  await page.addInitScript(() => {
+    window.chrome ||= {};
+    chrome.storage = {local:{
+      get:async () => ({reader:{width:900,size:17,paused:true}}),
+      set:async ({reader}) => { window.saved = reader; }
+    }};
+  });
+  await page.goto(require('node:url').pathToFileURL(require('node:path').resolve('popup.html')).href);
+  assert.equal(await page.inputValue('#width'),'900');
+  assert.equal(await page.inputValue('#size'),'17');
+  assert.match(await page.textContent('#status'),/暂停/);
+  await page.locator('[value=native]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await page.evaluate(()=>window.saved),
+    {width:900,size:17,paused:true,tone:'paper',compact:false});
+  const background = () => page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
+  const light = await background();
+  await page.emulateMedia({colorScheme:'dark'});
+  assert.notEqual(await background(), light);
+  await page.emulateMedia({forcedColors:'active'});
+  assert.equal(await page.locator(':checked + span').evaluate(el=>getComputedStyle(el,'::after').content),'"✓"');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  await page.click('#reset');
+  assert.equal(await page.inputValue('#width'),'0');
+  assert.equal(await page.locator('option[data-custom]').count(),0);
+});

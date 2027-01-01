@@ -1,4 +1,4 @@
-body{width:296px;margin:0;padding:20px;color:#193b38;background:#fafbf7;font:14px system-ui,sans-serif}
+body{box-sizing:border-box;width:336px;max-width:100%;margin:0;padding:20px;color:#193b38;background:#fafbf7;font:14px system-ui,sans-serif}
 header,footer,.row{display:flex;align-items:center;justify-content:space-between}
 header,footer{font-size:12px;color:#526965}b{letter-spacing:2px;color:#14645b}
 h1{font-size:24px;margin:10px 0 18px}fieldset{border:0;padding:0;margin:0 0 10px;display:flex;gap:6px}
@@ -7,8 +7,27 @@ fieldset input{opacity:0;position:absolute}
 fieldset span{display:block;border:2px solid #e4e9e4;border-radius:10px;text-align:center;padding:14px 0;cursor:pointer}
 [value=paper]+span{background:#fbf3df}[value=mint]+span{background:#e7f5ee}[value=night]+span{background:#172330;color:white}
 :checked+span{border-color:#13836c;box-shadow:inset 0 0 0 2px white}
-:focus-visible+span{outline:2px solid #ad4300}
 .row{min-height:52px;border-bottom:1px solid #e1e9e4}
 select,button{padding:6px 12px;border:1px solid #cbd9d2;border-radius:8px;background:white;color:inherit;cursor:pointer}
 select{min-width:105px}input{accent-color:#14645b;width:18px;height:18px}
 footer{margin-top:18px}button{background:#164e46;color:white}
+fieldset{margin-top:14px;min-width:0}
+:checked+span::after{content:"✓";position:absolute;right:4px;top:0;font-size:12px;font-weight:bold}
+:focus-visible+span,select:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{
+  outline:2px solid #ad4300;outline-offset:1px
+}
+@media(prefers-color-scheme:dark){
+  body{color-scheme:dark;background:#132322;color:#edf7f4}
+  header,footer{color:#bfd2cb}
+  b{color:#8de6cd}
+  .row{border-color:#38504b}
+  select{background:#203633;border-color:#718c84}
+  button{background:#91e3ce;color:#102522;border-color:transparent}
+  input{accent-color:#91e3ce}
+  fieldset span{border-color:#728782}
+  [value=paper]+span,[value=mint]+span{color:#193b38}
+  :focus-visible+span,select:focus-visible,button:focus-visible,input[type=checkbox]:focus-visible{outline-color:#ffc483}
+}
+@media(forced-colors:active){
+  :checked+span{border-color:Highlight}
+}
