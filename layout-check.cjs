@@ -147,7 +147,7 @@ test('popup preserves custom values and shows selection across display modes', a
   await page.locator('[value=native]').focus();
   await page.keyboard.press('ArrowRight');
   assert.deepEqual(await page.evaluate(()=>window.saved),
-    {width:900,size:17,paused:true,tone:'paper',compact:false});
+    {width:900,size:17,paused:true,tone:'paper',compact:false,ocean:false});
   const background = () => page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor);
   const light = await background();
   await page.emulateMedia({colorScheme:'dark'});

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek Harness · 深海漫游</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f2f7fc;background:#151719;font:14px "Microsoft YaHei UI",sans-serif;display:flex;height:100dvh}
+aside{width:250px;background:#191b1e;padding:23px 17px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.brand{display:flex;align-items:center;gap:7px;font:600 22px "Segoe UI";letter-spacing:-.7px;padding:0 4px 15px}
+.brand b{background:white;color:#17191c;font:700 10px "Segoe UI";letter-spacing:.6px;padding:1px 4px;border-radius:3px}
+svg{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+.mark{width:1.38em;height:1.12em;fill:#fff;stroke:none}
+button{color:inherit;border:0;background:transparent;font:inherit;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px}
+button:hover{background:#ffffff12}button:focus-visible,textarea:focus-visible{outline:2px solid #83e4ff}
+#new{background:#ffffff17;border:1px solid #ffffff20;justify-content:center;margin-bottom:14px}
+small{color:#9eaab5;padding:17px 10px 4px;font-size:13px}
+.project{padding:10px;display:flex;gap:10px}.history{color:#bac5cf;padding:8px 0 8px 41px}
+main{position:relative;isolation:isolate;flex:1;min-width:0;overflow:auto}
+.dsh-water{z-index:-1;min-height:450px}
+header,footer{position:absolute;display:flex;align-items:center;left:14px;right:14px;gap:6px}
+header{top:8px;font:600 16px "Segoe UI"}footer{bottom:9px;justify-content:center;font-size:12px;color:#9caebf}
+section{position:absolute;top:max(210px,53%);left:50%;width:min(760px,90%);transform:translate(-50%,-50%)}
+h1{text-align:center;letter-spacing:-.8px;font-size:clamp(21px,2.3vw,34px);font-weight:500;margin:0 0 30px}
+h1 svg{margin-right:10px}
+.composer{border:1px solid #9ab9d13d;box-shadow:0 14px 60px #0002,inset 0 1px #ffffff08;border-radius:26px;background:#202c38eb;padding:15px}
+textarea{width:100%;background:none;line-height:1.5;font-family:inherit;font-size:16px;color:inherit;resize:none;border:none;padding:6px;min-height:62px}
+textarea::placeholder{color:#aebdcb}
+.tools{display:flex;align-items:center;gap:10px;color:#d2dce6;font-size:13px}
+#send{margin-left:auto;width:35px;height:35px;justify-content:center;background:#e5f4ff;color:#142333;border-radius:50%;font-size:23px}
+#notice{text-align:center;font-size:13px;color:#a5dbef;margin:15px 0;min-height:20px}
+#pause{margin-left:auto;font:13px "Microsoft YaHei UI";color:#c6d9e7}
+#menu{display:none}
+@media(max-width:850px){aside{display:none}#menu{display:flex}aside.open{display:flex;position:fixed;inset:0 auto 0 0;z-index:5;box-shadow:12px 0 60px #0008}}
+@media(max-height:470px){footer{display:none}}
+</style>
+<aside>
+<div class="brand"><svg class="mark"></svg>deepseek <b>HARNESS</b></div>
+<button id="new"><svg viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 1-16 6l-1 4 4-2M12 3a9 9 0 0 1 9 8M12 7v8m-4-4h8"/></svg>新会话</button>
+<button id="find"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜索会话</button>
+<button id="motion"><svg viewBox="0 0 24 24"><path d="m11 3 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 2v5m-2.5-2.5h5"/></svg>立即变身</button>
+<small>工作区</small>
+<div class="project"><svg viewBox="0 0 24 24"><path d="M2 19V5h8l2 3h10v11z"/></svg>默认工作区</div>
+<div class="history">深海漫游主题</div><div class="history">探索未知之境</div><div class="history">虎鲸观察笔记</div>
+</aside>
+<main>
+<div class="dsh-water"></div>
+<header><button id="menu">☰</button><button id="mode">DeepSeek Harness ⌄</button><button id="pause">暂停动画</button></header>
+<section>
+<h1><svg class="mark"></svg><span>你好，我是 DeepSeek Harness</span></h1>
+<div class="composer"><textarea aria-label="任务" placeholder="描述任务，或输入 / 查看命令"></textarea>
+<div class="tools"><button id="demo" title="触发变身">＋</button><button id="workspace">默认工作区 ⌄</button><button id="send" aria-label="本地预览">↑</button></div>
+</div>
+<div id="notice" role="status"></div>
+</section>
+<footer>本地主题预览 · 不发送消息　<button id="switch">立即变身</button></footer>
+</main>
+<script src="scene.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+for(const svg of document.querySelectorAll('.mark')){
+ svg.setAttribute('viewBox','3 3 54 40');
+ const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',DeepOcean.logo);p.setAttribute('fill-rule','evenodd');svg.append(p);
+}
+const scene=DeepOcean.mount($('.dsh-water'));
+for(const id of ['#motion','#switch','#demo'])$(id).onclick=()=>{scene.change();$('aside').classList.remove('open')};
+let paused=false;
+$('#pause').onclick=()=>{scene.pause(paused=!paused);$('#pause').textContent=paused?'继续动画':'暂停动画'};
+$('#menu').onclick=()=>$('aside').classList.toggle('open');
+$('main').addEventListener('pointerdown',()=>$('aside').classList.remove('open'));
+$('#send').onclick=()=>$('#notice').textContent='仅预览主题，输入内容不会发送或保存。';
+$('#new').onclick=()=>{$('textarea').value='';$('#notice').textContent='';$('aside').classList.remove('open');$('textarea').focus()};
+$('#find').onclick=()=>{const q=prompt('搜索示例会话','');if(q!==null)document.querySelectorAll('.history').forEach(e=>e.hidden=!e.textContent.includes(q))};
+$('#workspace').onclick=()=>$('#notice').textContent='本地预览仅使用示例工作区。';
+$('#mode').onclick=()=>{const title=$('#mode').textContent.includes('Harness')?'DeepSeek':'DeepSeek Harness';$('#mode').textContent=title+' ⌄';$('h1 span').textContent='你好，我是 '+title};
+</script></html>

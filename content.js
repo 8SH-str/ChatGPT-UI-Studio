@@ -5,6 +5,7 @@
     if (!root) return;
     const saved = studio.clean(data);
     const prefs = saved.paused ? studio.initial : saved;
+    if (typeof oceanTheme === 'function') oceanTheme(prefs.ocean);
     for (const key of ['width', 'size']) {
       const name = '--uistudio-' + key;
       if (prefs[key]) root.style.setProperty(name, prefs[key] + 'px');

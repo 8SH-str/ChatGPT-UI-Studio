@@ -1,0 +1,35 @@
+.dsh-water {
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 62% -20%,#1d5a73 0%,#0a293e 32%,transparent 63%),
+    radial-gradient(ellipse at 25% 110%,#113047,transparent 52%),#040e1c;
+}
+.dsh-water::before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:repeating-linear-gradient(111deg, transparent 0 3%,#7cd5ff12 4%, transparent 6% 9%,#97edff0c 11%,transparent 15% 20%);
+  mask-image:linear-gradient(#000, transparent 58%);
+}
+.dsh-water::after {
+  content:'';position:absolute;bottom:0;left:0;width:100%;height:25%;z-index:-1;
+  background:linear-gradient(#09233b,#020b15);opacity:.63;
+  clip-path:polygon(0 6%,4% 24%,9% 26%,11% 40%,18% 50%,24% 66%,31% 70%,39% 86%,58% 99%,69% 74%,78% 68%,82% 50%,90% 43%,97% 12%,100% 0,100% 100%,0 100%);
+}
+main[data-dsh-main]{isolation:isolate}
+main[data-dsh-position]{position:relative}
+main[data-dsh-main]>.dsh-water{z-index:-1}
+html[data-dsh] main[data-dsh-main]{background:#071828!important;color:#e7f5ff;color-scheme:dark}
+html[data-dsh] main[data-dsh-main] :is([data-message-author-role],h1){color:#e7f5ff}
+html[data-dsh] main[data-dsh-main]:has([data-message-author-role])>.dsh-water{opacity:.26}
+html[data-dsh] main[data-dsh-main] :is([class~="bg-token-bg-primary"],[class~="bg-token-main-surface-primary"]):not(form *,article *,header *,[role="dialog"] *,button,form,header,article,[role="dialog"]){background-color:transparent}
+html[data-dsh] main[data-dsh-main] form{color:var(--text-primary)}
+[data-dsh-anchor]{position:relative}
+[data-dsh-label]{-webkit-text-fill-color:transparent!important}
+[data-dsh-label]::after{
+  content:attr(data-dsh-label);position:absolute;top:50%;left:0;transform:translateY(-50%);
+  -webkit-text-fill-color:currentColor;white-space:nowrap;pointer-events:none
+}
+h1[data-dsh-label]::after{left:50%;transform:translate(-50%,-50%);font-size:min(1em,4.1vw)}
+h1[data-dsh-label]::before{
+  content:'';position:absolute;left:50%;bottom:110%;transform:translateX(-50%);width:1.35em;height:1.1em;
+  background:currentColor;mask:var(--dsh-logo) center/contain no-repeat;pointer-events:none
+}
+@media(forced-colors:active){.dsh-water{display:none}}

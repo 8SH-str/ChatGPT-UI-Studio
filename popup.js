@@ -16,11 +16,13 @@ function display(data) {
   }
   get('status').textContent = p.paused ? '已暂停，设置已保留' : '';
   get('compact').checked = p.compact;
+  get('ocean').checked = p.ocean;
   get('paused').checked = p.paused;
 }
 async function save() {
   const reader = studio.clean({
     size: Number(get('size').value), width: Number(get('width').value),
+    ocean: get('ocean').checked,
     paused: get('paused').checked,
     compact: get('compact').checked, tone: document.querySelector('[name=tone]:checked').value
   });

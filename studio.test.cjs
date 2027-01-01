@@ -21,7 +21,7 @@ function fixture(initial) {
     toggleAttribute:(k,v)=>v?attrs.set(k,true):attrs.delete(k),
     style:{setProperty:(k,v)=>style.set(k,v),removeProperty:k=>style.delete(k)}
   };
-  const elements = Object.fromEntries(['size','width','status','paused','compact','reset'].map(k=>[k,{querySelector:()=>null,addEventListener:(e,f)=>listeners[e]=f}]));
+  const elements = Object.fromEntries(['ocean','size','width','status','paused','compact','reset'].map(k=>[k,{querySelector:()=>null,addEventListener:(e,f)=>listeners[e]=f}]));
   const tone = {};
   const document = {documentElement,getElementById:k=>elements[k],querySelectorAll:()=>Object.values(elements),
     querySelector:s=>{if(s.includes('[value='))tone.value=s.split('value=')[1].slice(0,-1); return tone;},

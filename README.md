@@ -2,6 +2,16 @@
 
 非官方 Chrome / Edge 桌面扩展。适合在宽屏上阅读长回答，也可以把段落调紧，减少滚动。
 
+## 0.3.0 · 深海漫游
+
+打开 [离线预览](ocean/index.html) 可以直接查看游动、暂停和立即变身。示例输入框不连接模型。预览为非官方主题示例，与 DeepSeek 无隶属关系。
+
+在网页扩展弹窗勾选「深海漫游 · 虎鲸娘」开启。每隔 30–120 秒，虎鲸会在气泡中变成抱饭碗的虎鲸娘，约 6–9 秒后恢复。隐藏标签页暂停绘制，减少动态效果时显示静态背景，强制颜色模式下自动关闭。关闭选项或暂停样式会移除动态层。
+
+主题仅在部分匹配的网页导航和首页标题上显示 DeepSeek / DeepSeek Harness 别名，不改变实际模型、服务、会话和账号，不修改输入或回答。布局和类名随网站版本变化，部分页面可能遮挡动画或显示原名。此动画不能通过 Windows 客户端的原生颜色设置加载。
+
+浏览器测试使用 Playwright 和本地模拟页面，运行 `node --test studio.test.cjs layout-check.cjs ocean.test.cjs`。扩展集成测试需要 Playwright 完整 Chromium。
+
 ## 安装
 
 1. 将 ZIP 解压至固定目录。在 Chrome 打开 chrome://extensions，Edge 打开 edge://extensions。
