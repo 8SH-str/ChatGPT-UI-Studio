@@ -14,6 +14,12 @@ test('references and site scope', () => {
   const popup = read(manifest.action.default_popup);
   for (const file of [...cs.js,...cs.css,...Array.from(popup.matchAll(/(?:href|src)="([^"]+)"/g),m=>m[1])]) assert.ok(read(file));
 });
+test('content scripts avoid page text APIs and text mutation subscriptions', () => {
+  const manifest = JSON.parse(read('manifest.json'));
+  for (const script of manifest.content_scripts.flatMap(entry=>entry.js)) {
+    assert.doesNotMatch(read(script), /\b(textContent|innerText|innerHTML|nodeValue|characterData)\b/, script);
+  }
+});
 function fixture(initial) {
   const attrs = new Map(), style = new Map(), listeners = {};
   const documentElement = {

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ChatGPT UI Studio · 非官方",
   "description": "在本机调整 ChatGPT 网页的对话宽度、字号、阅读底色和段落间距。",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "permissions": ["storage"],
   "action": { "default_title": "阅读设置", "default_popup": "popup.html" },
   "content_scripts": [{

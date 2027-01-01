@@ -42,31 +42,78 @@ test('scene animates, changes automatically, pauses and honors reduced motion',a
 test('enabled theme in unpacked extension: storage, layout, remount and cleanup',async t=>{
   const dir=process.cwd();
   const key=require('node:crypto').createHash('sha256').update(Buffer.from(dir,process.platform==='win32'?'utf16le':'utf8')).digest('hex').slice(0,32).replace(/./g,x=>'abcdefghijklmnop'[parseInt(x,16)]);
-  const browser=await chromium.launchPersistentContext('',{channel:'chromium',
+  const browser=await chromium.launchPersistentContext('',{channel:'chromium',executablePath:process.env.CHROMIUM_PATH,
     args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
   t.after(()=>browser.close());
+  await exerciseTheme(browser,'chrome-extension://'+key+'/popup.html');
+});
+
+test('theme lifecycle on synthetic pages with local storage events',async t=>{
+  const engine=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  t.after(()=>engine.close());
+  const browser=await engine.newContext();
+  const fs=require('node:fs');
+  const read=file=>fs.readFileSync(file,'utf8');
+  const [cs]=require('./manifest.json').content_scripts;
+  await browser.addInitScript(()=>{
+    window.chrome ||= {};
+    chrome.storage={
+      local:{
+        get:async()=>JSON.parse(localStorage.getItem('prefs')||'{}'),
+        set:async data=>localStorage.setItem('prefs',JSON.stringify(data))
+      },
+      onChanged:{addListener:fn=>addEventListener('storage',event=>{
+        fn({reader:{newValue:JSON.parse(event.newValue).reader}},'local');
+      })}
+    };
+  });
+  await browser.route('https://chatgpt.com/**',route=>{
+    const file=new URL(route.request().url()).pathname.slice(1);
+    const types={'popup.html':'text/html','popup.css':'text/css','popup.js':'text/javascript','settings.js':'text/javascript'};
+    return Object.hasOwn(types,file)
+      ? route.fulfill({contentType:types[file],body:read(file)})
+      : route.abort();
+  });
+  const assets=cs.css.map(file=>'<style>'+read(file)+'</style>').join('')+
+    cs.js.map(file=>'<script>'+read(file)+'</script>').join('');
+  await exerciseTheme(browser,'https://chatgpt.com/popup.html',assets);
+});
+
+async function exerciseTheme(browser,popupURL,assets=''){
   const page=await browser.newPage();
   const errors=[];page.on('pageerror',err=>errors.push(err.message));
-  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:`
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:assets+`
     <style>body{margin:0}main{height:95vh;display:grid;place-content:center}form{width:500px}h1{height:50px}</style>
     <nav><a href="/">ChatGPT</a></nav>
     <main><h1>Codex</h1><form><textarea>ChatGPT Codex</textarea></form></main>`}));
   await page.goto('https://chatgpt.com/');
   const popup=await browser.newPage();
-  await popup.goto('chrome-extension://'+key+'/popup.html');
+  await popup.goto(popupURL);
   const form=page.locator('form'),box=await form.boundingBox();
   await popup.check('#ocean');
   await page.bringToFront();
   page.setDefaultTimeout(4000);
   await page.waitForSelector('main .dsh-water[data-form=orca]');
-  assert.equal(await page.locator('h1').getAttribute('data-dsh-label'),'DeepSeek Harness');
-  assert.equal(await page.locator('nav a').getAttribute('data-dsh-label'),'DeepSeek');
+  assert.equal(await page.locator('h1').getAttribute('data-dsh-label'),null);
+  assert.equal(await page.locator('nav a').getAttribute('data-dsh-label'),null);
   assert.equal(await page.inputValue('textarea'),'ChatGPT Codex');
   assert.deepEqual(await form.boundingBox(),box);
-  await page.evaluate(()=>document.querySelector('main').outerHTML='<main><article data-message-author-role="assistant"><h1>ChatGPT</h1></article></main>');
+  await popup.check('[value=paper]');
+  await page.waitForSelector('html[data-uistudio-tone=paper]');
+  await page.reload();
+  await page.waitForSelector('html[data-uistudio-tone=paper] main canvas');
+  await page.evaluate(()=>document.querySelector('main').outerHTML='<main><article data-message-author-role="assistant"><div class="markdown"><h1>ChatGPT</h1></div></article></main>');
   await page.waitForSelector('main .dsh-water[data-form=orca]');
   assert.equal(await page.locator('canvas').count(),1);
   assert.equal(await page.locator('article [data-dsh-label]').count(),0);
+  assert.equal(await page.locator('article h1').evaluate(el=>getComputedStyle(el).color),'rgb(57, 45, 34)');
+  await page.evaluate(()=>document.querySelector('main canvas').remove());
+  await page.waitForSelector('main canvas');
+  await page.evaluate(()=>document.querySelector('main').replaceWith(document.createElement('section')));
+  await page.waitForSelector('canvas',{state:'detached'});
+  await page.evaluate(()=>document.querySelector('section').innerHTML='<div><main></main></div>');
+  await page.waitForSelector('main canvas');
+  assert.equal(await page.locator('.dsh-water').count(),1);
   await page.emulateMedia({forcedColors:'active'});
   await page.waitForSelector('.dsh-water',{state:'detached'});
   await page.emulateMedia({forcedColors:'none'});
@@ -79,4 +126,4 @@ test('enabled theme in unpacked extension: storage, layout, remount and cleanup'
   await popup.click('#reset');
   await page.waitForSelector('canvas',{state:'detached'});
   assert.deepEqual(errors,[]);
-});
+}
